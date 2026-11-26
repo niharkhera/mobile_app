@@ -1,0 +1,17 @@
+@startuml pattern_mvp
+title MVP Pattern (generic - not what we are using)
+
+[View] as V
+[Presenter] as P
+[Model] as M
+
+V -> P : user input (delegates everything)
+P -> M : update / query
+M -> P : result
+P -> V : tells view exactly what to display
+
+note bottom of P
+  Presenter has a direct reference to the View
+  interface and pushes UI updates to it manually.
+end note
+@enduml

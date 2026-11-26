@@ -1,0 +1,77 @@
+@startuml sequence_add_subscription
+title Flow - Add Subscription from Screenshot (matches current implementation)
+
+actor User
+participant "DashboardScreen" as Dash
+participant "UploadScreen" as UI
+participant "MainActivity\n(NavHost, start = dashboard)" as Nav
+participant "SubscriptionViewModel" as VM
+participant "OcrProcessor (ML Kit)" as OCR
+participant "SubscriptionParser\n(ML Kit Entity Extraction + keywords)" as Parser
+participant "ConfirmEditScreen" as Confirm
+participant "SubscriptionRepository" as Repo
+database "Room DB\n(subtracker.db)" as DB
+
+User -> Dash: tap "+" FAB (or empty-state\n"Scan your first subscription")
+Dash -> Nav: navigate("upload")
+Nav -> UI: UploadScreen shown
+User -> UI: Pick screenshot (gallery)
+UI -> VM: onImageSelected(bitmap)
+VM -> OCR: extractText(bitmap)
+OCR --> VM: rawText
+VM -> Parser: parse(rawText)
+Parser --> VM: ParsedSubscription\n(name, cost, currency, cycle, date)
+VM --> UI: uiState.parsed updated
+UI -> UI: show parsed Tiles\n(2x2 grid: Cost/Cycle/Currency/Renews)
+note right of UI
+  Any field the parser couldn't find
+  (e.g. unknown service name) shows
+  as "?" here - not a crash
+end note
+
+User -> UI: tap "Continue"
+UI -> Nav: onContinueToConfirm()
+Nav -> Confirm: navigate("confirm")
+Confirm -> Confirm: prefill fields from uiState.parsed\n(currency defaults to device locale if not found)
+
+User -> Confirm: edit any fields (name/cost/currency/cycle/date)
+note right of Confirm
+  "Save" button is disabled while
+  Service name is blank - user MUST
+  type a name in for unknown services
+  (e.g. BloBlo) before Save is tappable
+end note
+
+User -> Confirm: tap "Save"
+Confirm -> VM: confirmAndSave(name, cost, currency, cycle, date)
+VM -> Repo: findExactMatch(name, cost, currency, cycle, date)
+Repo -> DB: query
+DB --> Repo: match or null
+Repo --> VM: existing subscription, or null
+
+alt an exact match already exists
+  VM --> Nav: uiState.pendingDuplicateConfirmation set
+  Nav -> User: show "Identical subscription\nalready exists" dialog
+  alt user taps "Save anyway"
+    User -> Nav: confirm
+    Nav -> VM: confirmDuplicateSaveAnyway()
+    VM -> Repo: save(Subscription(...))
+    Repo -> DB: insert
+  else user taps "Cancel"
+    User -> Nav: cancel
+    Nav -> VM: cancelDuplicateSave()
+    note right of VM: isSaving reset to false -\nSave button re-enabled
+  end
+else no match found
+  VM -> Repo: save(Subscription(...))
+  Repo -> DB: insert
+end
+
+DB --> Repo: ok
+Repo --> VM: ok
+VM --> Nav: uiState.justSaved = true
+Nav -> User: show "Saved!" toast
+Nav -> Nav: popBackStack("dashboard", inclusive = false)
+Nav -> Dash: Dashboard re-shown,\nnow includes the new subscription
+
+@enduml

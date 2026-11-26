@@ -1,0 +1,80 @@
+@startuml architecture
+title DeSub - High-Level Architecture
+
+package "UI Layer (Jetpack Compose)" {
+  [UploadScreen]
+  [ConfirmEditScreen]
+  [DashboardScreen]
+}
+
+package "ViewModel Layer" {
+  [SubscriptionViewModel]
+}
+
+package "Domain / Processing" {
+  [OcrProcessor (ML Kit Text Recognition)]
+  [SubscriptionParser (ML Kit Entity Extraction + keyword match)]
+}
+
+package "Stats Layer (pure Kotlin, no Android dependency)" {
+  [SpendCalculator]
+  [ProjectionCalculator]
+  [CurrencyConverter]
+  [MoneyFormat]
+}
+
+package "Data Layer" {
+  [SubscriptionRepository]
+  database "Room DB\n(subscriptions table)" as RoomDB
+}
+
+package "Android System Services" {
+  [WorkManager]
+  [RenewalCheckWorker]
+  [RenewalChecker]
+  [NotificationHelper]
+  [NotificationManager]
+}
+
+UploadScreen --> SubscriptionViewModel
+ConfirmEditScreen --> SubscriptionViewModel
+DashboardScreen --> SubscriptionViewModel
+
+SubscriptionViewModel --> [OcrProcessor (ML Kit Text Recognition)]
+SubscriptionViewModel --> [SubscriptionParser (ML Kit Entity Extraction + keyword match)]
+SubscriptionViewModel --> SubscriptionRepository
+
+DashboardScreen --> SpendCalculator : "money leak chart,\nhero total"
+DashboardScreen --> ProjectionCalculator : "6-month charge\nprojection"
+DashboardScreen --> CurrencyConverter : "convert to home\ncurrency"
+DashboardScreen --> MoneyFormat : "locale-aware\nformatting"
+
+note bottom of DashboardScreen
+  Adaptive layout: MainActivity computes
+  WindowWidthSizeClass via calculateWindowSizeClass()
+  and passes it down. Compact (phone) = single-column
+  list. Medium/Expanded (tablet) = 2-column grid.
+  Also accepts initialPendingDeleteId / scrollToSubscriptions
+  from a notification action tap (see sequence_notification.puml).
+end note
+
+note right of [SubscriptionParser (ML Kit Entity Extraction + keyword match)]
+  Date/money: ML Kit Entity Extraction (on-device model)
+  Service name/billing cycle: keyword list
+  Anything unrecognized -> null, corrected by
+  the user on ConfirmEditScreen (not a crash)
+end note
+
+SubscriptionRepository --> RoomDB
+
+RenewalCheckWorker --> RenewalChecker
+RenewalChecker --> SubscriptionRepository : "getUpcomingRenewals()\ngetAll() (badge colors)"
+RenewalChecker --> NotificationHelper : "1 due -> notifyRenewal()\n2+ due -> notifyGroupedRenewal()"
+NotificationHelper --> CurrencyConverter : "convert to home currency"
+NotificationHelper --> MoneyFormat : "same formatting as Dashboard"
+NotificationHelper --> NotificationManager
+WorkManager --> RenewalCheckWorker : "daily, ~10:00 local time\n(WorkScheduler)"
+NotificationManager --> [MainActivity] : "action tap (deep link:\npending delete id /\nscroll to subscriptions)"
+[MainActivity] --> DashboardScreen
+
+@enduml

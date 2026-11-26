@@ -1,0 +1,19 @@
+@startuml pattern_mvvm
+title MVVM Pattern (what this project uses)
+
+[View (Compose Screen)] as V
+[ViewModel] as VM
+[Model (Repository/Data)] as M
+
+V -> VM : user events (onImageSelected, confirmAndSave)
+VM -> M : query / save
+M -> VM : data
+VM -> V : StateFlow<UiState> (observed, not pushed manually)
+
+note bottom of VM
+  ViewModel does NOT hold a reference to the View.
+  View observes state and redraws itself.
+  This is why it survives rotation and is unit-testable
+  without any Android UI involved.
+end note
+@enduml

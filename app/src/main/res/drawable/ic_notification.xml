@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Notification small icon - simplified from the DeSUB.png launcher icon's own cycle+slash
+     motif, dropping the dollar sign. Android renders small icons as a flat single-color alpha
+     silhouette regardless of the source's actual colors (tinted at runtime via
+     NotificationCompat.Builder.setColor), and forces them down to ~24dp in the status bar, so
+     the full three-element launcher icon would blur into an unreadable blob at that size -
+     the same legibility issue flagged in the launcher-icon critique, applied to the one spot
+     where it's a hard platform constraint rather than a preference. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24"
+    android:tint="#FFFFFF">
+    <path
+        android:pathData="M5.42,9.61 A7,7 0 0 1 18.58,9.61"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="2.2"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000" />
+    <path
+        android:pathData="M18.2,8.6 L19.3,10.8 L17,11.1 Z"
+        android:fillColor="#FFFFFF" />
+    <path
+        android:pathData="M18.58,14.39 A7,7 0 0 1 5.42,14.39"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="2.2"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000" />
+    <path
+        android:pathData="M5.8,15.4 L4.7,13.2 L7,12.9 Z"
+        android:fillColor="#FFFFFF" />
+    <path
+        android:pathData="M6.5,6.5 L17.5,17.5"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="2.2"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000" />
+</vector>

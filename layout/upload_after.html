@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { width: 390px; background: #0F0F14; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: #FFFFFF; padding: 24px 20px; }
+  .topbar { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; }
+  .back { font-size: 20px; color: #C4C4CE; }
+  h1 { font-size: 19px; font-weight: 700; }
+  .pick-btn { background: #2563EB; color: #FFFFFF; font-size: 14px; font-weight: 700; padding: 14px; border-radius: 28px; text-align: center; margin-bottom: 18px; }
+
+  .receipt { background: #fff; border-radius: 10px; padding: 20px; color: #111; margin-bottom: 16px; }
+  .receipt .logo { color: #E50914; font-size: 22px; font-weight: 800; margin-bottom: 14px; }
+  .receipt .row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #eee; font-size: 13px; }
+  .receipt .label { color: #666; }
+  .receipt .val { font-weight: 700; }
+  .receipt .thanks { font-size: 11px; color: #999; margin-top: 10px; }
+
+  .status-row { background: #1A1A22; border-radius: 14px; padding: 14px 16px; display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+  .status-icon { width: 32px; height: 32px; border-radius: 8px; background: #262632; display: flex; align-items: center; justify-content: center; font-size: 15px; }
+  .status-text { flex: 1; font-size: 13.5px; }
+  .status-check { color: #22C55E; font-size: 16px; font-weight: 900; }
+
+  .hero { background: linear-gradient(135deg, #2563EB, #14141F); border-radius: 18px; padding: 18px 20px; margin-bottom: 14px; }
+  .hero-label { font-size: 10.5px; font-weight: 700; color: rgba(255,255,255,0.8); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .hero-name { font-size: 26px; font-weight: 800; }
+
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+  .tile { background: #1A1A22; border: 1px solid #262632; border-radius: 14px; padding: 13px 15px; }
+  .tile.full { grid-column: 1 / -1; }
+  .tile-label { font-size: 10.5px; color: #8A8A99; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 5px; font-weight: 700; }
+  .tile-value { font-size: 16px; font-weight: 800; }
+
+  .cycle-label { font-size: 10.5px; color: #8A8A99; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 8px; font-weight: 700; }
+  .cycle-row { display: flex; gap: 10px; margin-bottom: 16px; }
+  .cycle-btn { flex: 1; text-align: center; padding: 13px; border-radius: 12px; font-size: 14.5px; font-weight: 700; background: #1A1A22; color: #8A8A99; border: 1px solid #262632; }
+
+  .warn-row { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: #D97706; margin-bottom: 20px; }
+  .warn-dot { width: 8px; height: 8px; border-radius: 50%; background: #D97706; flex-shrink:0; }
+
+  .cta { background: #2563EB; color: #FFFFFF; font-size: 15px; font-weight: 700; padding: 16px; border-radius: 16px; text-align: center; }
+</style></head>
+<body>
+  <div class="topbar"><span class="back">&#8592;</span><h1>Add Subscription</h1></div>
+  <div class="pick-btn">Pick Screenshot</div>
+
+  <div class="receipt">
+    <div class="logo">NETFLIX</div>
+    <div class="row"><span class="label">Plan</span><span class="val">Premium 4K</span></div>
+    <div class="row"><span class="label">Amount charged</span><span class="val">$15.99</span></div>
+    <div class="row"><span class="label">Billing cycle</span><span class="val">Monthly</span></div>
+    <div class="row"><span class="label">Next billing date</span><span class="val">October 13, 2026</span></div>
+    <div class="thanks">Thank you for being a Netflix member.</div>
+  </div>
+
+  <div class="status-row">
+    <div class="status-icon">&#128444;&#65039;</div>
+    <div class="status-text">Screenshot read successfully</div>
+    <div class="status-check">&#10003;</div>
+  </div>
+
+  <div class="hero">
+    <div class="hero-label">Detected service</div>
+    <div class="hero-name">Netflix</div>
+  </div>
+
+  <div class="grid">
+    <div class="tile"><div class="tile-label">Cost</div><div class="tile-value">15.99</div></div>
+    <div class="tile"><div class="tile-label">Currency</div><div class="tile-value">USD</div></div>
+    <div class="tile full"><div class="tile-label">Renewal date</div><div class="tile-value">Oct 13, 2026</div></div>
+  </div>
+
+  <div class="cycle-label">Billing cycle</div>
+  <div class="cycle-row">
+    <div class="cycle-btn">Monthly</div>
+    <div class="cycle-btn">Yearly</div>
+  </div>
+
+  <div class="warn-row"><span class="warn-dot"></span>Some fields need your input - review on the next screen</div>
+
+  <div class="cta">Continue &#8594;</div>
+</body></html>

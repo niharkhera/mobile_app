@@ -1,0 +1,18 @@
+@startuml pattern_mvc
+title MVC Pattern (generic - not what we are using)
+
+[View] as V
+[Controller] as C
+[Model] as M
+
+V -> C : user input
+C -> M : update / query
+M -> V : notifies (often directly or via observer)
+C -> V : selects view to render
+
+note bottom of C
+  Controller sits between View and Model.
+  View can end up knowing about Model too -
+  boundaries get blurry as app grows.
+end note
+@enduml

@@ -1,0 +1,165 @@
+@startuml class_diagram
+title Core Data Model and Key Classes
+
+class Subscription {
+  +id: Long
+  +name: String
+  +cost: Double
+  +currency: String
+  +billingCycle: BillingCycle
+  +renewalDate: LocalDate
+  +sourceImagePath: String?
+  +createdAt: String
+}
+
+note right of Subscription
+  name column: COLLATE NOCASE (case-insensitive matching)
+  No DB-level unique constraint - duplicate handling
+  lives in application code, see SubscriptionRepository
+  and docs/DECISIONS.md ("Duplicate handling v2")
+end note
+
+enum BillingCycle {
+  MONTHLY
+  YEARLY
+}
+
+class SubscriptionDao {
+  +insert(sub: Subscription): Long
+  +getAll(): Flow<List<Subscription>>
+  +getUpcoming(from: LocalDate, to: LocalDate): List<Subscription>
+  +findExactMatch(name, cost, currency, cycle, date): Subscription?
+  +delete(sub: Subscription)
+}
+
+class SubscriptionRepository {
+  -dao: SubscriptionDao
+  +getAll(): Flow<List<Subscription>>
+  +save(sub: Subscription): Long
+  +findExactMatch(name, cost, currency, cycle, date): Subscription?
+  +getUpcomingRenewals(withinDays: Int): List<Subscription>
+  +getUpcomingRenewalsOn(date: LocalDate): List<Subscription>
+  +delete(sub: Subscription)
+}
+
+class OcrProcessor {
+  +extractText(image: Bitmap): String
+}
+
+class SubscriptionParser {
+  -entityExtractor: EntityExtractor (ML Kit)
+  -knownServices: List<String>
+  +parse(rawText: String): ParsedSubscription
+  +extractName(text: String): String?
+  +extractBillingCycle(text: String): BillingCycle?
+  +normalizeCurrency(raw: String?): String
+  +close()
+}
+
+note right of SubscriptionParser
+  Date + money + currency: ML Kit Entity Extraction
+  Service name + billing cycle: keyword match
+  Unrecognized fields stay null - user fills
+  them in on ConfirmEditScreen
+end note
+
+class ParsedSubscription {
+  +name: String?
+  +cost: Double?
+  +currency: String?
+  +billingCycle: BillingCycle?
+  +renewalDate: LocalDate?
+}
+
+class SpendCalculator <<object>> {
+  +monthlyTotal(subs): Map<String, Double>
+  +yearlyTotal(subs): Map<String, Double>
+  +monthlyTotalConverted(subs, homeCurrency): Double
+  +yearlyTotalConverted(subs, homeCurrency): Double
+}
+
+note right of SpendCalculator
+  Per-currency maps are grouped, never summed across
+  currencies. The *Converted variants pass everything
+  through CurrencyConverter first for the Dashboard's
+  single-number hero tile.
+end note
+
+class ProjectionCalculator <<object>> {
+  +projectMonthlyCharges(sources, monthsAhead, startMonth): List<MonthCharge>
+}
+
+class CurrencyConverter <<object>> {
+  -RATE_TO_USD: Map<String, Double>
+  +convert(amount, from, to): Double
+  +homeCurrency(): String
+}
+
+note right of CurrencyConverter
+  Fixed, bundled exchange-rate snapshot - no network
+  call, ever. USD-pivot table. homeCurrency() reads the
+  device locale's currency, falling back to USD.
+end note
+
+class MoneyFormat <<file>> {
+  +currencySymbol(code): String
+  +formatMoney(amount, currency): String
+}
+
+note right of MoneyFormat
+  Shared by DashboardScreen AND NotificationHelper so a
+  renewal reminder shows the exact same localized amount
+  as the Dashboard. INR groups lakh/crore-style; others
+  group Western-style.
+end note
+
+class SubscriptionViewModel {
+  -repository: SubscriptionRepository
+  -ocrProcessor: OcrProcessor
+  -parser: SubscriptionParser
+  +subscriptions: StateFlow<List<Subscription>>
+  +uiState: StateFlow<UiState>
+  +onImageSelected(image: Bitmap)
+  +confirmAndSave(name, cost, currency, cycle, date)
+  +confirmDuplicateSaveAnyway()
+  +cancelDuplicateSave()
+  +deleteSubscription(sub: Subscription)
+  +resetSavedFlag()
+}
+
+class RenewalCheckWorker {
+  +doWork(): Result
+}
+
+class RenewalChecker <<object>> {
+  -MONTHLY_REMINDER_DAYS: {3, 1}
+  -YEARLY_REMINDER_DAYS: {7, 3, 1}
+  +checkAndNotify(context): Int
+}
+
+note right of RenewalChecker
+  Collects all due subscriptions first, then branches:
+  0 due -> nothing, 1 due -> notifyRenewal() (tiered copy),
+  2+ due -> notifyGroupedRenewal() (one bundled notification,
+  avoids per-subscription notification fatigue).
+end note
+
+class NotificationHelper <<file>> {
+  +notifyRenewal(context, sub, daysUntilRenewal, allSubs)
+  +notifyGroupedRenewal(context, subs, allSubs)
+  +ensureNotificationChannel(context)
+}
+
+RenewalCheckWorker --> RenewalChecker
+RenewalChecker --> SubscriptionRepository
+RenewalChecker --> NotificationHelper
+NotificationHelper --> CurrencyConverter
+NotificationHelper --> MoneyFormat
+SubscriptionRepository --> SubscriptionDao
+SubscriptionViewModel --> SubscriptionRepository
+SubscriptionViewModel --> OcrProcessor
+SubscriptionViewModel --> SubscriptionParser
+SubscriptionParser --> ParsedSubscription
+Subscription --> BillingCycle
+
+@enduml

@@ -132,4 +132,28 @@ class SubscriptionDaoTest {
 
         assertTrue("Same numeric cost but different currency must not match", match == null)
     }
+
+    @Test
+    fun getOverdue_onlyReturnsSubscriptionsWithPastRenewalDate() = runBlocking {
+        val today = LocalDate.of(2026, 11, 26)
+        dao.insert(Subscription(name = "Stale", cost = 9.99, billingCycle = BillingCycle.MONTHLY, renewalDate = today.minusDays(5)))
+        dao.insert(Subscription(name = "Fresh", cost = 9.99, billingCycle = BillingCycle.MONTHLY, renewalDate = today.plusDays(5)))
+
+        val overdue = dao.getOverdue(today)
+
+        assertEquals(1, overdue.size)
+        assertEquals("Stale", overdue[0].name)
+    }
+
+    @Test
+    fun update_persistsTheNewRenewalDateOnTheSameRow() = runBlocking {
+        val id = dao.insert(Subscription(name = "Netflix", cost = 15.99, billingCycle = BillingCycle.MONTHLY, renewalDate = LocalDate.of(2026, 10, 13)))
+        val stored = dao.getAll().first().first { it.id == id }
+
+        dao.update(stored.copy(renewalDate = LocalDate.of(2026, 12, 13)))
+
+        val all = dao.getAll().first()
+        assertEquals(1, all.size)
+        assertEquals(LocalDate.of(2026, 12, 13), all[0].renewalDate)
+    }
 }

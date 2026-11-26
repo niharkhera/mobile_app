@@ -38,6 +38,10 @@ object RenewalChecker {
             AppDatabase.getInstance(context).subscriptionDao()
         )
         val today = LocalDate.now()
+        // Self-heal any subscription whose stored renewalDate has drifted into the past since
+        // the last run (its real-world renewal day came and went) before computing who's due -
+        // otherwise it would silently stop getting reminders forever (see SubscriptionRepository).
+        repository.advanceOverdueRenewalDates(today)
         val upcoming = repository.getUpcomingRenewals(withinDays = MAX_LOOKAHEAD_DAYS)
         // Fetched once for the notification's large-icon color, so it matches the exact same
         // index-based BadgeHues assignment the Dashboard uses (see docs/DECISIONS.md) - not

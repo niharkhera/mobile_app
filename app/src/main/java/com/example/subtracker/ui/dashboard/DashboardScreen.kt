@@ -1,10 +1,15 @@
 package com.example.subtracker.ui.dashboard
 
+import android.net.Uri
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -35,6 +40,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
@@ -58,6 +64,8 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
@@ -66,6 +74,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.subtracker.BuildConfig
 import com.example.subtracker.data.Subscription
+import com.example.subtracker.export.CsvExporter
 import com.example.subtracker.model.BillingCycle
 import com.example.subtracker.stats.CurrencyConverter
 import com.example.subtracker.stats.ProjectionCalculator
@@ -80,7 +89,10 @@ import com.example.subtracker.ui.theme.SuccessGreenText
 import com.example.subtracker.work.RenewalChecker
 import com.example.subtracker.work.notifyGroupedRenewal
 import com.example.subtracker.work.notifyRenewal
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.OutputStreamWriter
 import kotlin.math.roundToInt
 
 /**
@@ -99,17 +111,35 @@ fun DashboardScreen(
     initialPendingDeleteId: Long? = null,
     scrollToSubscriptions: Boolean = false
 ) {
+    var fabMenuExpanded by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    val coroutineScope = rememberCoroutineScope()
+
+    // CreateDocument already triggers the real Android system "Save As" / Storage Access
+    // Framework picker - no storage permission needed, no app-chosen file path, the user
+    // always explicitly picks where it goes (see docs/DECISIONS.md, CSV export mockups).
+    val exportCsvLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("text/csv")
+    ) { uri ->
+        if (uri != null) {
+            coroutineScope.launch {
+                val wrote = writeSubscriptionsCsv(context, uri, subscriptions)
+                val message = if (wrote) "Exported ${subscriptions.size} subscription(s) as CSV" else "Export failed"
+                Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
     Scaffold(
         modifier = modifier,
         floatingActionButton = {
             if (subscriptions.isNotEmpty()) {
-                FloatingActionButton(
-                    onClick = onAddSubscription,
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = Color.White
-                ) {
-                    Icon(Icons.Filled.Add, contentDescription = "Add subscription")
-                }
+                ExportableFab(
+                    expanded = fabMenuExpanded,
+                    onExpandedChange = { fabMenuExpanded = it },
+                    onAdd = onAddSubscription,
+                    onExport = { exportCsvLauncher.launch("DeSub_Subscriptions.csv") }
+                )
             }
         }
     ) { innerPadding ->
@@ -134,6 +164,146 @@ fun DashboardScreen(
                 PopulatedDashboard(subscriptions, onDelete, contentModifier, initialPendingDeleteId, scrollToSubscriptions)
             }
         }
+    }
+}
+
+// Writes the CSV text to the Uri the system picker returned. Returns false on any I/O
+// failure so the caller can show an honest "Export failed" toast instead of claiming
+// success - a SAF Uri can still fail to open (e.g. the target storage was unmounted
+// mid-pick), which is rare but not impossible.
+private suspend fun writeSubscriptionsCsv(
+    context: android.content.Context,
+    uri: Uri,
+    subscriptions: List<Subscription>
+): Boolean = withContext(Dispatchers.IO) {
+    try {
+        context.contentResolver.openOutputStream(uri)?.use { stream ->
+            OutputStreamWriter(stream).use { writer ->
+                writer.write(CsvExporter.toCsv(subscriptions))
+            }
+        } != null
+    } catch (e: Exception) {
+        false
+    }
+}
+
+/**
+ * The "+" FAB's normal single tap still adds a subscription directly, exactly as fast as
+ * before (see docs/DECISIONS.md, "CSV export placement decided") - long-pressing it reveals
+ * two mini action buttons (Add subscription / Export as CSV) instead, so the common path
+ * never gets slower just because a second action now exists.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun ExportableFab(
+    expanded: Boolean,
+    onExpandedChange: (Boolean) -> Unit,
+    onAdd: () -> Unit,
+    onExport: () -> Unit
+) {
+    Column(horizontalAlignment = Alignment.End) {
+        if (expanded) {
+            MiniFabAction(
+                label = "Add subscription",
+                containerColor = Color(0xFF1A1A1A),
+                onClick = { onExpandedChange(false); onAdd() }
+            ) { PlusGlyph(it) }
+            Spacer(Modifier.height(16.dp))
+            MiniFabAction(
+                label = "Export as CSV",
+                containerColor = MaterialTheme.colorScheme.primary,
+                onClick = { onExpandedChange(false); onExport() }
+            ) { DownloadGlyph(it) }
+            Spacer(Modifier.height(16.dp))
+        }
+
+        Surface(
+            modifier = Modifier
+                .size(56.dp)
+                .semantics { contentDescription = if (expanded) "Close menu" else "Add subscription" }
+                .combinedClickable(
+                    onClick = { if (expanded) onExpandedChange(false) else onAdd() },
+                    onLongClick = { onExpandedChange(true) }
+                )
+                .testTag("dashboard_fab"),
+            shape = CircleShape,
+            color = MaterialTheme.colorScheme.primary,
+            contentColor = Color.White,
+            shadowElevation = 6.dp
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                if (expanded) CloseGlyph(Color.White) else PlusGlyph(Color.White)
+            }
+        }
+    }
+}
+
+@Composable
+private fun MiniFabAction(
+    label: String,
+    containerColor: Color,
+    onClick: () -> Unit,
+    glyph: @Composable (Color) -> Unit
+) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Surface(shape = RoundedCornerShape(20.dp), color = Color.White, shadowElevation = 4.dp) {
+            Text(
+                label,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                color = Color(0xFF1A1A1A),
+                fontWeight = FontWeight.Bold,
+                fontSize = 14.sp
+            )
+        }
+        Spacer(Modifier.width(12.dp))
+        Surface(
+            modifier = Modifier
+                .size(44.dp)
+                .semantics { contentDescription = label }
+                .clickable(onClick = onClick),
+            shape = CircleShape,
+            color = containerColor,
+            contentColor = Color.White,
+            shadowElevation = 4.dp
+        ) {
+            Box(contentAlignment = Alignment.Center) { glyph(Color.White) }
+        }
+    }
+}
+
+// Drawn by hand rather than pulled from material-icons-extended (not a dependency this
+// project takes on just for 2 small glyphs - see docs/DECISIONS.md on keeping scope small).
+@Composable
+private fun PlusGlyph(color: Color) {
+    Canvas(Modifier.size(20.dp)) {
+        val stroke = Stroke(width = 5f, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+        drawLine(color, Offset(size.width / 2, 0f), Offset(size.width / 2, size.height), stroke.width, stroke.cap)
+        drawLine(color, Offset(0f, size.height / 2), Offset(size.width, size.height / 2), stroke.width, stroke.cap)
+    }
+}
+
+@Composable
+private fun CloseGlyph(color: Color) {
+    Canvas(Modifier.size(20.dp)) {
+        val stroke = Stroke(width = 5f, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+        drawLine(color, Offset(0f, 0f), Offset(size.width, size.height), stroke.width, stroke.cap)
+        drawLine(color, Offset(0f, size.height), Offset(size.width, 0f), stroke.width, stroke.cap)
+    }
+}
+
+@Composable
+private fun DownloadGlyph(color: Color) {
+    Canvas(Modifier.size(20.dp)) {
+        val stroke = Stroke(width = 4f, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+        val midX = size.width / 2
+        drawLine(color, Offset(midX, 0f), Offset(midX, size.height * 0.6f), stroke.width, stroke.cap)
+        val path = androidx.compose.ui.graphics.Path().apply {
+            moveTo(midX - size.width * 0.25f, size.height * 0.4f)
+            lineTo(midX, size.height * 0.65f)
+            lineTo(midX + size.width * 0.25f, size.height * 0.4f)
+        }
+        drawPath(path, color, style = stroke)
+        drawLine(color, Offset(0f, size.height), Offset(size.width, size.height), stroke.width, stroke.cap)
     }
 }
 

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { width:1080px; height:1400px; background:linear-gradient(160deg, #1b1f2e 0%, #2a2f42 100%); font-family: Arial, Helvetica, sans-serif; position:relative; }
+
+  .icon-row { position:absolute; top:70px; left:70px; right:70px; display:flex; justify-content:space-between; }
+  .app-icon { width:108px; height:108px; border-radius:26px; }
+
+  .widget {
+    position:absolute; top:260px; left:70px; width:940px; height:420px;
+    border-radius:36px;
+    background:linear-gradient(135deg, #2563EB 0%, #0F1E4D 100%);
+    padding:48px 52px;
+    display:flex; flex-direction:column; justify-content:space-between;
+    box-shadow:0 30px 60px rgba(0,0,0,0.35);
+  }
+  .widget-top { display:flex; align-items:center; gap:16px; }
+  .widget-icon { width:44px; height:44px; border-radius:12px; background:#2563EB; display:flex; align-items:center; justify-content:center; }
+  .brand { color:rgba(255,255,255,0.85); font-size:28px; font-weight:bold; letter-spacing:1px; }
+  .label { color:rgba(255,255,255,0.65); font-size:24px; font-weight:bold; letter-spacing:2px; text-transform:uppercase; margin-top:8px; }
+  .amount { color:#ffffff; font-size:96px; font-weight:bold; margin-top:4px; }
+  .divider { height:1px; background:rgba(255,255,255,0.18); margin:20px 0; }
+  .next-row { display:flex; align-items:center; gap:16px; }
+  .dot { width:20px; height:20px; border-radius:50%; background:#F43F5E; }
+  .next-text { color:rgba(255,255,255,0.92); font-size:32px; }
+  .next-text b { font-weight:bold; }
+
+  .dock { position:absolute; bottom:60px; left:70px; right:70px; height:170px; border-radius:40px; background:rgba(255,255,255,0.08); display:flex; align-items:center; justify-content:space-around; padding:0 40px; }
+  .dock-icon { width:96px; height:96px; border-radius:24px; }
+</style></head>
+<body>
+  <div class="icon-row">
+    <svg class="app-icon" viewBox="0 0 100 100"><rect width="100" height="100" rx="24" fill="#34A853"/></svg>
+    <svg class="app-icon" viewBox="0 0 100 100"><rect width="100" height="100" rx="24" fill="#EA4335"/></svg>
+    <svg class="app-icon" viewBox="0 0 100 100"><rect width="100" height="100" rx="24" fill="#FBBC05"/></svg>
+    <svg class="app-icon" viewBox="0 0 100 100"><rect width="100" height="100" rx="24" fill="#8E8E93"/></svg>
+  </div>
+
+  <div class="widget">
+    <div class="widget-top">
+      <svg class="widget-icon" viewBox="0 0 100 100">
+        <path d="M50 20 A30 30 0 0 1 78 42" stroke="white" stroke-width="9" fill="none" stroke-linecap="round"/>
+        <polygon points="78,30 86,44 68,46" fill="white"/>
+        <path d="M50 80 A30 30 0 0 1 22 58" stroke="white" stroke-width="9" fill="none" stroke-linecap="round"/>
+        <polygon points="22,70 14,56 32,54" fill="white"/>
+        <line x1="25" y1="25" x2="75" y2="75" stroke="white" stroke-width="9" stroke-linecap="round"/>
+      </svg>
+      <span class="brand">DeSub</span>
+    </div>
+    <div>
+      <div class="label">This month</div>
+      <div class="amount">$119.43</div>
+    </div>
+    <div class="divider"></div>
+    <div class="next-row">
+      <div class="dot"></div>
+      <div class="next-text"><b>Netflix</b> renews in 3 days</div>
+    </div>
+  </div>
+
+  <div class="dock">
+    <svg class="dock-icon" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#34A853"/></svg>
+    <svg class="dock-icon" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#4285F4"/></svg>
+    <svg class="dock-icon" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#EA4335"/></svg>
+    <svg class="dock-icon" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#FBBC05"/></svg>
+  </div>
+</body></html>

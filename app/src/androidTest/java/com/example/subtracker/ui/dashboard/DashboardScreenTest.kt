@@ -3,12 +3,14 @@ package com.example.subtracker.ui.dashboard
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
 import com.example.subtracker.data.Subscription
 import com.example.subtracker.model.BillingCycle
 import com.example.subtracker.ui.theme.SubTrackerTheme
@@ -107,6 +109,54 @@ class DashboardScreenTest {
         composeTestRule.onNodeWithContentDescription("Add subscription").performClick()
 
         assert(triggered) { "Expected onAddSubscription to fire when the FAB is tapped" }
+    }
+
+    @Test
+    fun fab_longPress_revealsExportAndAddMiniActions() {
+        composeTestRule.setContent {
+            SubTrackerTheme {
+                DashboardScreen(subscriptions = sample, onDelete = {}, onAddSubscription = {})
+            }
+        }
+
+        composeTestRule.onNodeWithText("Export as CSV").assertDoesNotExist()
+
+        composeTestRule.onNodeWithTag("dashboard_fab").performTouchInput { longClick() }
+
+        composeTestRule.onNodeWithText("Export as CSV").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Add subscription").assertIsDisplayed()
+    }
+
+    @Test
+    fun fab_longPress_thenTappingAddSubscriptionMiniAction_triggersOnAddSubscription() {
+        var triggered = false
+        composeTestRule.setContent {
+            SubTrackerTheme {
+                DashboardScreen(subscriptions = sample, onDelete = {}, onAddSubscription = { triggered = true })
+            }
+        }
+
+        composeTestRule.onNodeWithTag("dashboard_fab").performTouchInput { longClick() }
+        composeTestRule.onNodeWithContentDescription("Add subscription").performClick()
+
+        assert(triggered) { "Expected onAddSubscription to fire when the expanded menu's Add subscription action is tapped" }
+        composeTestRule.onNodeWithText("Export as CSV").assertDoesNotExist()
+    }
+
+    @Test
+    fun fab_longPress_thenTappingCloseIcon_collapsesMenuWithoutTriggeringAdd() {
+        var triggered = false
+        composeTestRule.setContent {
+            SubTrackerTheme {
+                DashboardScreen(subscriptions = sample, onDelete = {}, onAddSubscription = { triggered = true })
+            }
+        }
+
+        composeTestRule.onNodeWithTag("dashboard_fab").performTouchInput { longClick() }
+        composeTestRule.onNodeWithContentDescription("Close menu").performClick()
+
+        composeTestRule.onNodeWithText("Export as CSV").assertDoesNotExist()
+        assert(!triggered) { "Collapsing the menu via its own close icon must not trigger Add" }
     }
 
     @Test

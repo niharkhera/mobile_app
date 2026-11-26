@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.subtracker.data.AppDatabase
 import com.example.subtracker.data.Subscription
 import com.example.subtracker.data.SubscriptionRepository
+import com.example.subtracker.data.nextFutureRenewalDate
 import com.example.subtracker.model.BillingCycle
 import com.example.subtracker.ocr.OcrProcessor
 import com.example.subtracker.parser.ParsedSubscription
@@ -78,17 +79,25 @@ class SubscriptionViewModel(application: Application) : AndroidViewModel(applica
         }
     }
 
-    /** Checks for an exact match first; if found, asks for confirmation instead of guessing. */
+    /**
+     * Checks for an exact match first; if found, asks for confirmation instead of guessing.
+     *
+     * Normalizes renewalDate to its next future occurrence *before* the duplicate check (not
+     * just before insert) - otherwise re-scanning the same old screenshot a second time would
+     * compute the same past date, fail to match the already-rolled-forward stored row, and
+     * silently create a duplicate instead of finding the original (see Subscription.kt).
+     */
     fun confirmAndSave(name: String, cost: Double, currency: String, billingCycle: BillingCycle, renewalDate: LocalDate) {
+        val normalizedDate = nextFutureRenewalDate(renewalDate, billingCycle)
         _uiState.value = _uiState.value.copy(isSaving = true)
         viewModelScope.launch {
-            val existing = repository.findExactMatch(name, cost, currency, billingCycle, renewalDate)
+            val existing = repository.findExactMatch(name, cost, currency, billingCycle, normalizedDate)
             if (existing != null) {
                 _uiState.value = _uiState.value.copy(
-                    pendingDuplicateConfirmation = PendingSave(name, cost, currency, billingCycle, renewalDate)
+                    pendingDuplicateConfirmation = PendingSave(name, cost, currency, billingCycle, normalizedDate)
                 )
             } else {
-                performSave(name, cost, currency, billingCycle, renewalDate)
+                performSave(name, cost, currency, billingCycle, normalizedDate)
             }
         }
     }

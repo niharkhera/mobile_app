@@ -25,3 +25,35 @@ data class Subscription(
     val sourceImagePath: String? = null,
     val createdAt: String = Instant.now().toString()
 )
+
+// A screenshot (OCR'd or typed in manually) can carry a renewalDate that's already in the
+// past - e.g. scanning an old confirmation email. Saved as-is, that subscription would never
+// trigger a reminder again: RenewalChecker only fires for daysUntil in {1,3,7}, which a
+// negative daysUntil never matches. Rolling forward by whole billing-cycle increments finds
+// the next real occurrence of the same renewal day instead of guessing a new one.
+//
+// Exposed as a plain (LocalDate, BillingCycle) function - not just a Subscription extension -
+// because SubscriptionViewModel.confirmAndSave must normalize the date *before* calling
+// findExactMatch(), not just before the final insert. Normalizing only at insert time would
+// leave the duplicate-detection query searching for the original (pre-roll-forward) date,
+// so re-scanning the same old screenshot a second time would silently create a duplicate row
+// instead of finding the first one.
+fun nextFutureRenewalDate(
+    renewalDate: LocalDate,
+    billingCycle: BillingCycle,
+    today: LocalDate = LocalDate.now()
+): LocalDate {
+    var next = renewalDate
+    while (next.isBefore(today)) {
+        next = when (billingCycle) {
+            BillingCycle.MONTHLY -> next.plusMonths(1)
+            BillingCycle.YEARLY -> next.plusYears(1)
+        }
+    }
+    return next
+}
+
+fun Subscription.withFutureRenewalDate(today: LocalDate = LocalDate.now()): Subscription {
+    val next = nextFutureRenewalDate(renewalDate, billingCycle, today)
+    return if (next == renewalDate) this else copy(renewalDate = next)
+}

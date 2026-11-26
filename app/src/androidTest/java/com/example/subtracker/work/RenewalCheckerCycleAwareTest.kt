@@ -37,7 +37,8 @@ import java.time.LocalDate
 class RenewalCheckerCycleAwareTest {
 
     private val context = ApplicationProvider.getApplicationContext<Context>()
-    private val repository = SubscriptionRepository(AppDatabase.getInstance(context).subscriptionDao())
+    private val dao = AppDatabase.getInstance(context).subscriptionDao()
+    private val repository = SubscriptionRepository(dao)
     private val notificationManager = context.getSystemService(NotificationManager::class.java)
     private val insertedIds = mutableListOf<Long>()
 
@@ -234,5 +235,30 @@ class RenewalCheckerCycleAwareTest {
         // notification uses a different ID scheme than the per-subscription cancel loop there,
         // so it needs its own explicit cleanup.
         notificationManager.cancel(-1002)
+    }
+
+    @Test
+    fun staleRenewalDate_isRolledForwardAndStillRemindsCorrectly() = runBlocking {
+        // Simulates a subscription whose stored renewalDate drifted into the past because its
+        // real-world renewal day came and went while the app wasn't watching - inserted via the
+        // raw dao, bypassing SubscriptionRepository.save()'s entry-time roll-forward, since that
+        // fix only protects a *newly saved* past date, not one that drifts after the fact (see
+        // docs/DECISIONS.md). Picks a past date that, after one monthly roll-forward, lands
+        // exactly on the T-3 reminder mark.
+        val today = LocalDate.now()
+        val staleDate = today.plusDays(3).minusMonths(1)
+        val id = dao.insert(
+            Subscription(name = "DriftedSub", cost = 9.99, billingCycle = BillingCycle.MONTHLY, renewalDate = staleDate)
+        )
+        insertedIds.add(id)
+
+        RenewalChecker.checkAndNotify(context)
+
+        val stored = repository.getAll().first().first { it.id == id }
+        assertEquals("Expected the stale date to be rolled forward to today + 3 days", today.plusDays(3), stored.renewalDate)
+
+        val expectedId = (id * 10 + 3).toInt()
+        val hasNotification = notificationManager.activeNotifications.any { it.id == expectedId }
+        assertTrue("Expected a T-3 reminder once the stale date was corrected", hasNotification)
     }
 }

@@ -19,7 +19,19 @@ Course project for **T120M159 – Technologies for Mobile Devices**, Kaunas Univ
 
 ## Screenshots
 
-See `docs/` for app screenshots and `diagrams/` for the architecture, class, sequence, and state diagrams.
+`test_screenshots/` has real, on-device screenshots from a physical Android phone, in order:
+
+1. `01_dashboard.png` — the Dashboard, with real subscriptions tracked
+2. `02_add_subscription_empty.png` — the empty Add Subscription screen
+3. `03_scan_result_netflix_inr.png` — a real ₹45,000.00 receipt read correctly (service name, cost, and currency all detected)
+4. `04_confirm_details_stale_date.png` — a USD subscription imported with a stale, already-past renewal date
+5. `05_dashboard_after_self_heal.png` — the Dashboard right after saving, with that date rolled forward and merged into one multi-currency total
+6. `06_home_screen_widget.png` — the Jetpack Glance home-screen widget
+7. `07_csv_export_menu.png` — long-pressing "+" to reveal Add/Export actions
+8. `08_csv_save_picker.png` — Android's own system Save As picker
+9. `09_csv_export_confirmed.png` — a real CSV export completing
+
+See `diagrams/` for the architecture, use case, class, deployment, sequence, and state diagrams.
 
 ## Tech Stack
 

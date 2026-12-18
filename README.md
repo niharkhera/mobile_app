@@ -21,7 +21,7 @@ Course project for **T120M159 – Technologies for Mobile Devices**, Kaunas Univ
 
 Try the OCR pipeline yourself with the real mock receipts in `test_screenshots/`:
 
-- `receipt_*.png` — 8 ₹ business receipts (₹/Rs. OCR fix)
+- `receipt_*.png` — 8 ₹ business receipts 
 - `mock_apple_music_eur.png` — EUR receipt (multi-currency, self-healing dates)
 
 ```bash

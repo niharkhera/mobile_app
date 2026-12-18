@@ -1,0 +1,28 @@
+@startuml use_case_diagram
+title DeSub - Use Cases
+
+left to right direction
+
+actor User
+
+rectangle DeSub {
+  usecase "Import Subscription\nfrom Screenshot" as UC1
+  usecase "Confirm / Edit\nParsed Details" as UC2
+  usecase "View Dashboard" as UC3
+  usecase "Export Subscriptions\nto CSV" as UC4
+  usecase "Receive Renewal\nReminder" as UC5
+  usecase "View Home-Screen\nWidget" as UC6
+  usecase "Delete Subscription" as UC7
+}
+
+User --> UC1
+User --> UC2
+User --> UC3
+User --> UC4
+User --> UC5
+User --> UC6
+User --> UC7
+
+UC1 ..> UC2 : <<include>>
+
+@enduml

@@ -1,0 +1,55 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Page-1" id="page1">
+    <mxGraphModel dx="800" dy="600" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1250" pageHeight="552" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="c36" value="&lt;b&gt;SubscriptionParser&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#000000;strokeWidth=2;fontSize=16;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="40" y="60" width="260" height="36" as="geometry" />
+        </mxCell><mxCell id="c37" value="parse(text)&lt;br&gt;-&gt; name, cost, currency,&lt;br&gt;   billingCycle, renewalDate" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;fontSize=14;align=left;verticalAlign=top;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="96" width="260" height="84" as="geometry" />
+        </mxCell>
+<mxCell id="c38" value="&lt;b&gt;SubscriptionViewModel&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#000000;strokeWidth=2;fontSize=16;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="370" y="60" width="280" height="36" as="geometry" />
+        </mxCell><mxCell id="c39" value="onImageSelected(image)&lt;br&gt;confirmAndSave(fields)&lt;br&gt;deleteSubscription(sub)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;fontSize=14;align=left;verticalAlign=top;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="370" y="96" width="280" height="84" as="geometry" />
+        </mxCell>
+<mxCell id="c40" value="&lt;b&gt;DeSubWidget&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#000000;strokeWidth=2;fontSize=16;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="720" y="60" width="260" height="36" as="geometry" />
+        </mxCell><mxCell id="c41" value="Jetpack Glance widget&lt;br&gt;shows this month's spend&lt;br&gt;and upcoming renewals" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;fontSize=14;align=left;verticalAlign=top;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="720" y="96" width="260" height="84" as="geometry" />
+        </mxCell>
+<mxCell id="c42" value="&lt;b&gt;Subscription&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#000000;strokeWidth=2;fontSize=16;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="370" y="250" width="280" height="36" as="geometry" />
+        </mxCell><mxCell id="c43" value="name, cost, currency&lt;br&gt;billingCycle, renewalDate" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;fontSize=14;align=left;verticalAlign=top;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="370" y="286" width="280" height="60" as="geometry" />
+        </mxCell>
+<mxCell id="c44" value="&lt;b&gt;SubscriptionRepository&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#000000;strokeWidth=2;fontSize=16;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="40" y="440" width="260" height="36" as="geometry" />
+        </mxCell><mxCell id="c45" value="getAll()&lt;br&gt;save(sub)&lt;br&gt;findExactMatch(fields)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;fontSize=14;align=left;verticalAlign=top;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="476" width="260" height="84" as="geometry" />
+        </mxCell>
+<mxCell id="c46" value="&lt;b&gt;SubscriptionDao&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#000000;strokeWidth=2;fontSize=16;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="370" y="416" width="280" height="36" as="geometry" />
+        </mxCell><mxCell id="c47" value="insert / update&lt;br&gt;getAll(), getOverdue()" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;fontSize=14;align=left;verticalAlign=top;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="370" y="452" width="280" height="60" as="geometry" />
+        </mxCell>
+<mxCell id="c48" value="parsed fields" style="endArrow=block;html=1;strokeWidth=2;fontSize=14;" edge="1" parent="1" source="c37" target="c39">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+<mxCell id="c49" value="creates" style="endArrow=block;html=1;strokeWidth=2;fontSize=14;" edge="1" parent="1" source="c39" target="c43">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+<mxCell id="c50" value="save / load" style="endArrow=block;html=1;strokeWidth=2;fontSize=14;" edge="1" parent="1" source="c39" target="c45">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+<mxCell id="c51" value="update" style="endArrow=block;html=1;strokeWidth=2;fontSize=14;" edge="1" parent="1" source="c39" target="c41">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+<mxCell id="c52" value="SQL" style="endArrow=block;html=1;strokeWidth=2;fontSize=14;" edge="1" parent="1" source="c45" target="c47">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

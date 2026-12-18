@@ -1,0 +1,33 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Page-1" id="page1">
+    <mxGraphModel dx="800" dy="600" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1250" pageHeight="420" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="c28" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8e8e8;strokeColor=#000000;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="56" y="124" width="260" height="140" as="geometry" />
+        </mxCell><mxCell id="c29" value="&lt;b&gt;GitHub&lt;/b&gt;&lt;br&gt;source code" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;fontSize=15;align=center;verticalAlign=middle;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="40" y="140" width="260" height="140" as="geometry" />
+        </mxCell>
+<mxCell id="c30" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8e8e8;strokeColor=#000000;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="436" y="124" width="260" height="140" as="geometry" />
+        </mxCell><mxCell id="c31" value="&lt;b&gt;Development Machine&lt;/b&gt;&lt;br&gt;Android Studio, Gradle" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;fontSize=15;align=center;verticalAlign=middle;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="420" y="140" width="260" height="140" as="geometry" />
+        </mxCell>
+<mxCell id="c32" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8e8e8;strokeColor=#000000;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="816" y="84" width="340" height="220" as="geometry" />
+        </mxCell><mxCell id="c33" value="&lt;b&gt;Android Device&lt;/b&gt;&lt;br&gt;runs the app, Room DB,
+ML Kit models, the widget
+- no server" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;fontSize=15;align=center;verticalAlign=middle;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="800" y="100" width="340" height="220" as="geometry" />
+        </mxCell>
+<mxCell id="c34" value="clone" style="endArrow=block;html=1;strokeWidth=2;fontSize=14;" edge="1" parent="1" source="c29" target="c31">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+<mxCell id="c35" value="build &amp; install" style="endArrow=block;html=1;strokeWidth=2;fontSize=14;" edge="1" parent="1" source="c31" target="c33">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

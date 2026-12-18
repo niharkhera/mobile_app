@@ -1,0 +1,39 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Page-1" id="page1">
+    <mxGraphModel dx="800" dy="600" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1290" pageHeight="350" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="c20" value="&lt;b&gt;Renewal Date Set&lt;/b&gt;&lt;br&gt;on import or save" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;fontSize=16;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="80" width="250" height="110" as="geometry" />
+        </mxCell>
+<mxCell id="c21" value="&lt;b&gt;Daily Check&lt;/b&gt;&lt;br&gt;rolls forward if overdue" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;fontSize=16;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="360" y="80" width="250" height="110" as="geometry" />
+        </mxCell>
+<mxCell id="c22" value="&lt;b&gt;Reminder Window?&lt;/b&gt;&lt;br&gt;3 / 7 / 1 days before renewal" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;fontSize=16;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="680" y="80" width="250" height="110" as="geometry" />
+        </mxCell>
+<mxCell id="c23" value="&lt;b&gt;Notification Sent&lt;/b&gt;&lt;br&gt;single or grouped" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;fontSize=16;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="1000" y="80" width="250" height="110" as="geometry" />
+        </mxCell>
+<mxCell id="c24" value="" style="endArrow=block;html=1;strokeWidth=2;fontSize=14;" edge="1" parent="1" source="c20" target="c21">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+<mxCell id="c25" value="" style="endArrow=block;html=1;strokeWidth=2;fontSize=14;" edge="1" parent="1" source="c21" target="c22">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+<mxCell id="c26" value="yes" style="endArrow=block;html=1;strokeWidth=2;fontSize=14;" edge="1" parent="1" source="c22" target="c23">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+<mxCell id="c27" value="not yet - checked again next day" style="endArrow=block;html=1;strokeWidth=2;fontSize=14;rounded=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="c22" target="c21">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="805.0" y="280" />
+              <mxPoint x="485.0" y="280" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

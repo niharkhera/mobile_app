@@ -67,11 +67,10 @@ A pre-built APK is also attached to the [latest release](../../releases/latest) 
 ./gradlew connectedDebugAndroidTest          # instrumented tests (needs a connected device/emulator)
 ```
 
-41 automated tests cover parsing, currency conversion, the Room database, notifications, UI, and widget rendering. See `docs/TEST_CASES.md` and `docs/DECISIONS.md` for details, including one documented, pre-existing test-isolation flake unrelated to app behavior.
+41 automated tests cover parsing, currency conversion, the Room database, notifications, UI, and widget rendering. See `docs/TEST_CASES.md` for details, including one documented, pre-existing test-isolation flake unrelated to app behavior.
 
 ## Documentation
 
-- `docs/DECISIONS.md` — design decisions and known limitations, with the reasoning behind each
 - `docs/TEST_CASES.md` — test coverage
 - `diagrams/` — architecture, class, sequence, state, and design-pattern diagrams
 

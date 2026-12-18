@@ -17,19 +17,12 @@ Course project for **T120M159 – Technologies for Mobile Devices**, Kaunas Univ
 - **CSV export** — long-press the add button to export all subscriptions via the Android system Save dialog.
 - **Adaptive layout** — single-column list on phones, two-column grid on tablets (`WindowSizeClass`).
 
-## Screenshots
+## Test Screenshots
 
-`test_screenshots/` has real, on-device screenshots from a physical Android phone, in order:
+`test_screenshots/` has the subscription-confirmation mock screenshots used to test the OCR/parsing pipeline — the same kind of image a user picks via "Pick Screenshot":
 
-1. `01_dashboard.png` — the Dashboard, with real subscriptions tracked
-2. `02_add_subscription_empty.png` — the empty Add Subscription screen
-3. `03_scan_result_netflix_inr.png` — a real ₹45,000.00 receipt read correctly (service name, cost, and currency all detected)
-4. `04_confirm_details_stale_date.png` — a USD subscription imported with a stale, already-past renewal date
-5. `05_dashboard_after_self_heal.png` — the Dashboard right after saving, with that date rolled forward and merged into one multi-currency total
-6. `06_home_screen_widget.png` — the Jetpack Glance home-screen widget
-7. `07_csv_export_menu.png` — long-pressing "+" to reveal Add/Export actions
-8. `08_csv_save_picker.png` — Android's own system Save As picker
-9. `09_csv_export_confirmed.png` — a real CSV export completing
+- `mock_*.png` — the labeled set backing the automated accuracy test (`ScreenshotAccuracyTest`), covering Netflix, Spotify (+ family plan), Amazon Prime, Prime Video, YouTube Premium, Disney+, Hulu, Apple TV, Apple Music (USD and EUR), HBO Max (two variants), iCloud+, Audible, and a few unknown-service/edge-case examples (`bloblo`, `streamnest`, `pulsegrid`, `quillnote`, `notion_plus`, `playstation_plus`). `ground_truth.json` gives the expected name/cost/currency/billing cycle/renewal date for each, used to measure real precision/recall rather than just eyeballing it.
+- `receipt_*.png` — 8 real ₹-priced business-subscription receipts (HR Management System, Video Conferencing Pro, Marketing Automation Platform, Design Tool Team License, Data Analytics Suite, Enterprise CRM Suite, Security and Compliance Tool, Cloud Hosting Platform), used to validate the ₹/Rs. OCR fix end-to-end on a real device.
 
 See `diagrams/` for the use case, class, deployment, sequence, state, and OCR-pipeline diagrams.
 

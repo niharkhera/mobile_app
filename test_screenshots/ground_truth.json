@@ -1,0 +1,22 @@
+[
+  {"file": "mock_netflix.png", "name": "Netflix", "cost": 15.99, "currency": "USD", "billingCycle": "MONTHLY", "renewalDate": "2026-10-13"},
+  {"file": "mock_spotify.png", "name": "Spotify", "cost": 11.99, "currency": "USD", "billingCycle": "MONTHLY", "renewalDate": "2026-09-20"},
+  {"file": "mock_amazon_prime.png", "name": "Amazon Prime", "cost": 139.00, "currency": "USD", "billingCycle": "YEARLY", "renewalDate": "2027-01-05"},
+  {"file": "mock_youtube_premium.png", "name": "YouTube Premium", "cost": 13.99, "currency": "USD", "billingCycle": "MONTHLY", "renewalDate": "2026-10-01"},
+  {"file": "mock_bloblo.png", "name": null, "cost": 7.49, "currency": "USD", "billingCycle": "MONTHLY", "renewalDate": "2026-09-18"},
+  {"file": "mock_streamnest.png", "name": null, "cost": 89.00, "currency": "USD", "billingCycle": "YEARLY", "renewalDate": "2026-11-02"},
+  {"file": "mock_disney_plus.png", "name": "Disney+", "cost": 12.99, "currency": "EUR", "billingCycle": "MONTHLY", "renewalDate": "2026-10-13"},
+  {"file": "mock_hulu.png", "name": "Hulu", "cost": 7.99, "currency": "GBP", "billingCycle": "MONTHLY", "renewalDate": "2026-10-13"},
+  {"file": "mock_hbo_max.png", "name": "HBO Max", "cost": 649.00, "currency": "INR", "billingCycle": "YEARLY", "renewalDate": "2026-10-13"},
+  {"file": "mock_apple_tv.png", "name": "Apple TV", "cost": 9.99, "currency": "USD", "billingCycle": "YEARLY", "renewalDate": "2026-10-13"},
+  {"file": "mock_prime_video.png", "name": "Prime Video", "cost": 8.99, "currency": "EUR", "billingCycle": "MONTHLY", "renewalDate": "2026-10-13"},
+  {"file": "mock_quillnote.png", "name": null, "cost": 4.99, "currency": "USD", "billingCycle": "MONTHLY", "renewalDate": "2026-10-13"},
+  {"file": "mock_pulsegrid.png", "name": null, "cost": 59.00, "currency": "GBP", "billingCycle": "YEARLY", "renewalDate": "2026-10-13"},
+  {"file": "mock_apple_music.png", "name": "Apple Music", "cost": 10.99, "currency": "USD", "billingCycle": "MONTHLY", "renewalDate": "2026-10-13"},
+  {"file": "mock_spotify_family.png", "name": "Spotify", "cost": 17.99, "currency": "GBP", "billingCycle": "YEARLY", "renewalDate": "2026-10-13"},
+  {"file": "mock_hbo_max_v2.png", "name": "HBO Max", "cost": 9.99, "currency": "USD", "billingCycle": "MONTHLY", "renewalDate": "2026-10-13"},
+  {"file": "mock_audible.png", "name": null, "cost": 14.95, "currency": "EUR", "billingCycle": "MONTHLY", "renewalDate": "2026-10-13"},
+  {"file": "mock_playstation_plus.png", "name": null, "cost": 99.99, "currency": "GBP", "billingCycle": "YEARLY", "renewalDate": "2026-10-13"},
+  {"file": "mock_notion_plus.png", "name": null, "cost": 10.00, "currency": "USD", "billingCycle": "MONTHLY", "renewalDate": "2026-10-13"},
+  {"file": "mock_icloud_plus.png", "name": null, "cost": 219.00, "currency": "INR", "billingCycle": "MONTHLY", "renewalDate": "2026-10-13"}
+]

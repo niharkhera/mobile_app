@@ -22,3 +22,17 @@ local.properties
 /docs/RULES.md
 /docs/UI_NOTES.md
 /docs/UI_PRESENTATION.md
+/diagrams/architecture.png
+/diagrams/architecture.puml
+/diagrams/flow_app_compact.mmd
+/diagrams/flow_app_compact.png
+/diagrams/flow_current_app.mmd
+/diagrams/flow_current_app.png
+/diagrams/package_diagram.png
+/diagrams/package_diagram.puml
+/diagrams/pattern_mvvm.png
+/diagrams/pattern_mvvm.puml
+/diagrams/pattern_repository.png
+/diagrams/pattern_repository.puml
+/diagrams/sequence_notification.png
+/diagrams/sequence_notification.puml

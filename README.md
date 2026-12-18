@@ -31,7 +31,7 @@ Course project for **T120M159 – Technologies for Mobile Devices**, Kaunas Univ
 8. `08_csv_save_picker.png` — Android's own system Save As picker
 9. `09_csv_export_confirmed.png` — a real CSV export completing
 
-See `diagrams/` for the architecture, use case, class, deployment, sequence, and state diagrams.
+See `diagrams/` for the use case, class, deployment, sequence, state, and OCR-pipeline diagrams.
 
 ## Tech Stack
 
@@ -84,7 +84,7 @@ A pre-built APK is also attached to the [latest release](../../releases/latest) 
 ## Documentation
 
 - `docs/TEST_CASES.md` — test coverage
-- `diagrams/` — architecture, class, sequence, state, and design-pattern diagrams
+- `diagrams/` — use case, class, deployment, sequence, state, and OCR-pipeline diagrams
 
 ## License
 

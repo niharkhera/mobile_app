@@ -71,7 +71,6 @@ A pre-built APK is also attached to the [latest release](../../releases/latest) 
 
 ## Documentation
 
-- `docs/VISION.md` / `docs/PLANNING.md` — project scope and progress by phase
 - `docs/DECISIONS.md` — design decisions and known limitations, with the reasoning behind each
 - `docs/TEST_CASES.md` — test coverage
 - `diagrams/` — architecture, class, sequence, state, and design-pattern diagrams

@@ -16,3 +16,5 @@ app/build
 .cxx
 local.properties
 .~lock.*#
+/docs/VISION.md
+/docs/PLANNING.md

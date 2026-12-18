@@ -19,18 +19,18 @@ Course project for **T120M159 – Technologies for Mobile Devices**, Kaunas Univ
 
 ## Test Screenshots
 
-`test_screenshots/` has the subscription-confirmation mock screenshots used to test the OCR/parsing pipeline — the same kind of image a user picks via "Pick Screenshot":
+`test_screenshots/` has the real subscription-confirmation mock screenshots used on a real phone to test the OCR/parsing pipeline — the same kind of image a user picks via "Pick Screenshot":
 
-- `mock_*.png` — the labeled set backing the automated accuracy test (`ScreenshotAccuracyTest`), covering Netflix, Spotify (+ family plan), Amazon Prime, Prime Video, YouTube Premium, Disney+, Hulu, Apple TV, Apple Music (USD and EUR), HBO Max (two variants), iCloud+, Audible, and a few unknown-service/edge-case examples (`bloblo`, `streamnest`, `pulsegrid`, `quillnote`, `notion_plus`, `playstation_plus`). `ground_truth.json` gives the expected name/cost/currency/billing cycle/renewal date for each, used to measure real precision/recall rather than just eyeballing it.
-- `receipt_*.png` — 8 real ₹-priced business-subscription receipts (HR Management System, Video Conferencing Pro, Marketing Automation Platform, Design Tool Team License, Data Analytics Suite, Enterprise CRM Suite, Security and Compliance Tool, Cloud Hosting Platform), used to validate the ₹/Rs. OCR fix end-to-end on a real device.
+- `receipt_*.png` — 8 real ₹-priced business-subscription receipts (HR Management System, Video Conferencing Pro, Marketing Automation Platform, Design Tool Team License, Data Analytics Suite, Enterprise CRM Suite, Security and Compliance Tool, Cloud Hosting Platform), used to validate the ₹/Rs. OCR fix end-to-end.
+- `mock_apple_music_eur.png` — a EUR-priced receipt, used to validate multi-currency handling and self-healing renewal dates.
 
 You can test these subscription screenshots on the app yourself: push any of them to your phone and pick them from DeSub's own Add Subscription screen —
 
 ```bash
-adb push test_screenshots/mock_netflix.png /sdcard/Pictures/
+adb push test_screenshots/receipt_HR_Management_System.png /sdcard/Pictures/
 ```
 
-then in the app: tap **+** → **Pick Screenshot** → select the image from your gallery. Everything runs through the real on-device OCR pipeline, so you'll see exactly what DeSub extracts (and can compare it against `ground_truth.json`).
+then in the app: tap **+** → **Pick Screenshot** → select the image from your gallery. Everything runs through the real on-device OCR pipeline, so you'll see exactly what DeSub extracts.
 
 See `diagrams/` for the use case, class, deployment, sequence, state, and OCR-pipeline diagrams.
 

@@ -79,8 +79,28 @@ class SubscriptionParser(
             }
         }
 
+        // ML Kit's English money-entity model has no rule for "₹"/"Rs." (see
+        // docs/DECISIONS.md, "ML Kit INR gap") - it never emits a MoneyEntity for those,
+        // so cost/currency stay null above. This fallback only runs when ML Kit found
+        // nothing, so it can't override a value ML Kit already extracted correctly.
+        if (cost == null) {
+            extractRupeeAmount(text)?.let {
+                cost = it
+                currency = "INR"
+            }
+        }
+
         return Triple(renewalDate, cost, currency)
     }
+
+    fun extractRupeeAmount(text: String): Double? =
+        Regex("""₹\s*([\d,]+(?:\.\d+)?)|Rs\.?\s*([\d,]+(?:\.\d+)?)""", RegexOption.IGNORE_CASE)
+            .find(text)
+            ?.groupValues
+            ?.drop(1)
+            ?.firstOrNull { it.isNotEmpty() }
+            ?.replace(",", "")
+            ?.toDoubleOrNull()
 
     // ML Kit gives back whatever currency marker was actually in the text (a symbol or a
     // code) - normalized to a consistent ISO-style code so the schema stores one convention.

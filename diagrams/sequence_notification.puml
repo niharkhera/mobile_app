@@ -1,70 +1,42 @@
 @startuml sequence_notification
-title Flow - Renewal Reminder Notification (current implementation)
+title Flow - Renewal Reminder Notification
 
-participant "WorkManager\n(daily, ~10:00 local)" as WM
+participant "WorkManager" as WM
 participant "RenewalCheckWorker" as Worker
 participant "RenewalChecker" as Checker
 participant "SubscriptionRepository" as Repo
 database "Room DB" as DB
 participant "NotificationHelper" as Notif
-participant "CurrencyConverter\n+ MoneyFormat" as Money
 participant "NotificationManager" as NM
 actor User
 participant "MainActivity" as Main
 participant "DashboardScreen" as Dash
 
-WM -> Worker: doWork() [once daily]
+WM -> Worker: doWork() [daily]
 Worker -> Checker: checkAndNotify(context)
-Checker -> Repo: getUpcomingRenewals(withinDays = 7)
+Checker -> Repo: advanceOverdueRenewalDates(today)
+note right: self-heal past dates
+Checker -> Repo: getUpcomingRenewals(7 days)
 Repo -> DB: query
-DB --> Repo: subscriptions within lookahead
-Checker -> Checker: filter to days-until-renewal in\n{3,1} monthly or {7,3,1} yearly cascade
-Checker -> Repo: getAll() [for badge-color indexing]
-Repo --> Checker: all subscriptions
+Checker -> Checker: filter to due cascade\n(monthly 3,1 / yearly 7,3,1)
 
-alt no subscriptions due this run
-  Checker --> Worker: 0
-else exactly 1 subscription due
-  Checker -> Notif: notifyRenewal(sub, daysUntil, allSubs)
-  Notif -> Money: convert(cost, ...) + formatMoney(...)
-  Money --> Notif: localized amount (home currency)
-  Notif -> Notif: pick tiered copy by (billingCycle, daysUntil)\nT-1 "Cancel X, save $Y/yr" (both cycles)\nmonthly T-3 question / yearly T-7 default-effect\n/ yearly T-3 blunt loss statement
-  Notif -> NM: notify(id = sub.id*10+daysUntil,\nsmallIcon=ic_notification, largeIcon=initial badge,\naction "I cancelled this")
-else 2+ subscriptions due
-  Checker -> Notif: notifyGroupedRenewal(dueSubs, allSubs)
-  Notif -> Money: convert() + sum + formatMoney() per subscription
-  Money --> Notif: one combined home-currency total
-  Notif -> Notif: title "Cancel & save $TOTAL this week"\naction label "Review both" (=2) / "Review all" (3+)
-  Notif -> NM: notify(id = -1000-count,\naction opens MainActivity with\nEXTRA_SCROLL_TO_SUBSCRIPTIONS=true)
+alt 1 due
+  Checker -> Notif: notifyRenewal(sub)
+else 2+ due
+  Checker -> Notif: notifyGroupedRenewal(subs)
 end
-Checker --> Worker: count of due subscriptions
+Notif -> NM: notify(...)
+NM -> User: push notification
 
-NM -> User: push notification shown
-
-== User taps "I cancelled this" ==
+== tap "I cancelled this" ==
 User -> NM: tap action
-NM -> Main: start Intent\n(EXTRA_PENDING_DELETE_ID = sub.id,\nEXTRA_NOTIFICATION_ID_TO_DISMISS = id)
-Main -> NM: cancel(notificationId)
-note right of Main
-  setAutoCancel(true) only dismisses on a body tap,
-  not an addAction() button tap - MainActivity has
-  to explicitly cancel it here (see docs/DECISIONS.md).
-end note
-Main -> Dash: DashboardScreen(initialPendingDeleteId = sub.id)
-Dash -> Dash: LaunchedEffect sets pendingDelete = matching sub
-Dash -> User: same "Delete subscription?" dialog\na manual row-tap would show
-note right of Dash
-  Deliberately does NOT delete directly - one tap from a
-  notification should never silently/irreversibly remove
-  data. User still confirms, exactly like a manual tap.
-end note
+NM -> Main: open with pendingDeleteId
+Main -> Dash: show delete-confirm dialog
+Dash -> User: user confirms
 
-== User taps "Review both" / "Review all" ==
+== tap "Review both/all" ==
 User -> NM: tap action
-NM -> Main: start Intent\n(EXTRA_SCROLL_TO_SUBSCRIPTIONS = true,\nEXTRA_NOTIFICATION_ID_TO_DISMISS = id)
-Main -> NM: cancel(notificationId)
-Main -> Dash: DashboardScreen(scrollToSubscriptions = true)
-Dash -> Dash: onGloballyPositioned captures Subscriptions\nsection offset; LaunchedEffect calls\nscrollState.animateScrollTo(offset)
-Dash -> User: Subscriptions ledger scrolled into view
+NM -> Main: open with scrollToSubscriptions
+Main -> Dash: scroll ledger into view
 
 @enduml

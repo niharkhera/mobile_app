@@ -13,6 +13,7 @@ import com.example.subtracker.model.BillingCycle
 import com.example.subtracker.ocr.OcrProcessor
 import com.example.subtracker.parser.ParsedSubscription
 import com.example.subtracker.parser.SubscriptionParser
+import com.example.subtracker.widget.updateDeSubWidget
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -117,6 +118,7 @@ class SubscriptionViewModel(application: Application) : AndroidViewModel(applica
         repository.save(
             Subscription(name = name, cost = cost, currency = currency, billingCycle = billingCycle, renewalDate = renewalDate)
         )
+        updateDeSubWidget(getApplication())
         _uiState.value = UiState(justSaved = true)
     }
 
@@ -127,6 +129,7 @@ class SubscriptionViewModel(application: Application) : AndroidViewModel(applica
     fun deleteSubscription(subscription: Subscription) {
         viewModelScope.launch {
             repository.delete(subscription)
+            updateDeSubWidget(getApplication())
         }
     }
 

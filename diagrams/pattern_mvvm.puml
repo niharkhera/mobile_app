@@ -11,9 +11,7 @@ M -> VM : data
 VM -> V : StateFlow<UiState> (observed, not pushed manually)
 
 note bottom of VM
-  ViewModel does NOT hold a reference to the View.
-  View observes state and redraws itself.
-  This is why it survives rotation and is unit-testable
-  without any Android UI involved.
+  ViewModel never references the View -
+  survives rotation, testable without UI.
 end note
 @enduml

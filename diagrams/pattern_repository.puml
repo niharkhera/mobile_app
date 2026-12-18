@@ -13,8 +13,7 @@ DAO -> DB : SQL
 R ..> Cloud : (not used now - repository\ncould add this later\nwithout changing ViewModel)
 
 note bottom of R
-  ViewModel only ever talks to the Repository.
-  It doesn't know or care if data comes from
-  Room, a network call, or a cache.
+  ViewModel only talks to the Repository -
+  not to Room directly.
 end note
 @enduml

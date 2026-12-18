@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">DeSub</string>
+    <string name="widget_label">DeSub</string>
+    <string name="widget_description">This month\'s spend, a 6-month trend, and your soonest renewals.</string>
 </resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- AppWidgetHostView inflates this once, briefly, before Glance's real RemoteViews content
+     is ready - android:initialLayout on the provider is required, not optional; leaving it
+     unset is what "Resource ID #0x0 / Can't load widget" means. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent" />

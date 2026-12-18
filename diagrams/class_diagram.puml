@@ -12,56 +12,42 @@ class Subscription {
   +createdAt: String
 }
 
-note right of Subscription
-  name column: COLLATE NOCASE (case-insensitive matching)
-  No DB-level unique constraint - duplicate handling
-  lives in application code, see SubscriptionRepository
-  and docs/DECISIONS.md ("Duplicate handling v2")
-end note
-
 enum BillingCycle {
   MONTHLY
   YEARLY
 }
 
+class SubscriptionExt <<file>> {
+  +nextFutureRenewalDate(date, cycle, today): LocalDate
+  +withFutureRenewalDate(today): Subscription
+}
+
 class SubscriptionDao {
-  +insert(sub: Subscription): Long
+  +insert(sub): Long
+  +update(sub)
   +getAll(): Flow<List<Subscription>>
-  +getUpcoming(from: LocalDate, to: LocalDate): List<Subscription>
-  +findExactMatch(name, cost, currency, cycle, date): Subscription?
-  +delete(sub: Subscription)
+  +getUpcoming(from, to): List<Subscription>
+  +getOverdue(today): List<Subscription>
+  +findExactMatch(...): Subscription?
+  +delete(sub)
 }
 
 class SubscriptionRepository {
-  -dao: SubscriptionDao
   +getAll(): Flow<List<Subscription>>
-  +save(sub: Subscription): Long
-  +findExactMatch(name, cost, currency, cycle, date): Subscription?
-  +getUpcomingRenewals(withinDays: Int): List<Subscription>
-  +getUpcomingRenewalsOn(date: LocalDate): List<Subscription>
-  +delete(sub: Subscription)
+  +save(sub): Long
+  +findExactMatch(...): Subscription?
+  +getUpcomingRenewals(withinDays): List<Subscription>
+  +advanceOverdueRenewalDates(today)
+  +delete(sub)
 }
 
 class OcrProcessor {
-  +extractText(image: Bitmap): String
+  +extractText(image): String
 }
 
 class SubscriptionParser {
-  -entityExtractor: EntityExtractor (ML Kit)
-  -knownServices: List<String>
-  +parse(rawText: String): ParsedSubscription
-  +extractName(text: String): String?
-  +extractBillingCycle(text: String): BillingCycle?
-  +normalizeCurrency(raw: String?): String
-  +close()
+  +parse(rawText): ParsedSubscription
 }
-
-note right of SubscriptionParser
-  Date + money + currency: ML Kit Entity Extraction
-  Service name + billing cycle: keyword match
-  Unrecognized fields stay null - user fills
-  them in on ConfirmEditScreen
-end note
 
 class ParsedSubscription {
   +name: String?
@@ -71,60 +57,34 @@ class ParsedSubscription {
   +renewalDate: LocalDate?
 }
 
+class CsvExporter <<object>> {
+  +toCsv(subscriptions): String
+}
+
 class SpendCalculator <<object>> {
-  +monthlyTotal(subs): Map<String, Double>
-  +yearlyTotal(subs): Map<String, Double>
   +monthlyTotalConverted(subs, homeCurrency): Double
   +yearlyTotalConverted(subs, homeCurrency): Double
 }
 
-note right of SpendCalculator
-  Per-currency maps are grouped, never summed across
-  currencies. The *Converted variants pass everything
-  through CurrencyConverter first for the Dashboard's
-  single-number hero tile.
-end note
-
 class ProjectionCalculator <<object>> {
-  +projectMonthlyCharges(sources, monthsAhead, startMonth): List<MonthCharge>
+  +projectMonthlyCharges(sources, monthsAhead): List<MonthCharge>
 }
 
 class CurrencyConverter <<object>> {
-  -RATE_TO_USD: Map<String, Double>
   +convert(amount, from, to): Double
   +homeCurrency(): String
 }
 
-note right of CurrencyConverter
-  Fixed, bundled exchange-rate snapshot - no network
-  call, ever. USD-pivot table. homeCurrency() reads the
-  device locale's currency, falling back to USD.
-end note
-
 class MoneyFormat <<file>> {
-  +currencySymbol(code): String
   +formatMoney(amount, currency): String
 }
 
-note right of MoneyFormat
-  Shared by DashboardScreen AND NotificationHelper so a
-  renewal reminder shows the exact same localized amount
-  as the Dashboard. INR groups lakh/crore-style; others
-  group Western-style.
-end note
-
 class SubscriptionViewModel {
-  -repository: SubscriptionRepository
-  -ocrProcessor: OcrProcessor
-  -parser: SubscriptionParser
   +subscriptions: StateFlow<List<Subscription>>
   +uiState: StateFlow<UiState>
-  +onImageSelected(image: Bitmap)
+  +onImageSelected(image)
   +confirmAndSave(name, cost, currency, cycle, date)
-  +confirmDuplicateSaveAnyway()
-  +cancelDuplicateSave()
-  +deleteSubscription(sub: Subscription)
-  +resetSavedFlag()
+  +deleteSubscription(sub)
 }
 
 class RenewalCheckWorker {
@@ -132,22 +92,12 @@ class RenewalCheckWorker {
 }
 
 class RenewalChecker <<object>> {
-  -MONTHLY_REMINDER_DAYS: {3, 1}
-  -YEARLY_REMINDER_DAYS: {7, 3, 1}
   +checkAndNotify(context): Int
 }
 
-note right of RenewalChecker
-  Collects all due subscriptions first, then branches:
-  0 due -> nothing, 1 due -> notifyRenewal() (tiered copy),
-  2+ due -> notifyGroupedRenewal() (one bundled notification,
-  avoids per-subscription notification fatigue).
-end note
-
 class NotificationHelper <<file>> {
-  +notifyRenewal(context, sub, daysUntilRenewal, allSubs)
+  +notifyRenewal(context, sub, daysUntil, allSubs)
   +notifyGroupedRenewal(context, subs, allSubs)
-  +ensureNotificationChannel(context)
 }
 
 RenewalCheckWorker --> RenewalChecker
@@ -156,9 +106,11 @@ RenewalChecker --> NotificationHelper
 NotificationHelper --> CurrencyConverter
 NotificationHelper --> MoneyFormat
 SubscriptionRepository --> SubscriptionDao
+SubscriptionRepository ..> SubscriptionExt : uses
 SubscriptionViewModel --> SubscriptionRepository
 SubscriptionViewModel --> OcrProcessor
 SubscriptionViewModel --> SubscriptionParser
+SubscriptionViewModel ..> SubscriptionExt : uses
 SubscriptionParser --> ParsedSubscription
 Subscription --> BillingCycle
 

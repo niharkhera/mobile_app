@@ -1,0 +1,33 @@
+@startuml package_diagram
+title DeSub - Package Diagram
+left to right direction
+skinparam packageStyle rectangle
+
+package ui
+package viewmodel
+package widget
+package work
+package data
+package stats
+package parser
+package ocr
+package export
+package model
+
+ui ..> viewmodel
+ui ..> stats
+ui ..> export
+ui ..> parser
+ui ..> work : notifications
+viewmodel ..> data
+viewmodel ..> ocr
+viewmodel ..> widget : update after save/delete
+widget ..> data
+widget ..> stats
+work ..> widget : update after daily check
+work ..> data
+work ..> stats
+stats ..> data
+data ..> model
+
+@enduml

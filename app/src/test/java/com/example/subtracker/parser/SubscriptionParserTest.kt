@@ -74,4 +74,19 @@ class SubscriptionParserTest {
         assertEquals("USD", parser.normalizeCurrency(null))
         assertEquals("USD", parser.normalizeCurrency(""))
     }
+
+    @Test
+    fun `extractRupeeAmount finds a rupee-symbol amount with thousands separator`() {
+        assertEquals(15000.00, parser.extractRupeeAmount("Price\n₹15,000.00"))
+    }
+
+    @Test
+    fun `extractRupeeAmount finds an Rs- prefixed amount`() {
+        assertEquals(3200.0, parser.extractRupeeAmount("Price\nRs. 3200"))
+    }
+
+    @Test
+    fun `extractRupeeAmount returns null when no rupee marker is present`() {
+        assertNull(parser.extractRupeeAmount("Price\n\$11.99"))
+    }
 }

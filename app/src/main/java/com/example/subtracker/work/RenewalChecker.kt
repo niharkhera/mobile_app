@@ -4,6 +4,7 @@ import android.content.Context
 import com.example.subtracker.data.AppDatabase
 import com.example.subtracker.data.SubscriptionRepository
 import com.example.subtracker.model.BillingCycle
+import com.example.subtracker.widget.updateDeSubWidget
 import kotlinx.coroutines.flow.first
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
@@ -42,6 +43,9 @@ object RenewalChecker {
         // the last run (its real-world renewal day came and went) before computing who's due -
         // otherwise it would silently stop getting reminders forever (see SubscriptionRepository).
         repository.advanceOverdueRenewalDates(today)
+        // Keeps the widget's "renews in N days" line correct day-to-day even with no user
+        // action - self-healed dates above would otherwise go stale on the home screen too.
+        updateDeSubWidget(context)
         val upcoming = repository.getUpcomingRenewals(withinDays = MAX_LOOKAHEAD_DAYS)
         // Fetched once for the notification's large-icon color, so it matches the exact same
         // index-based BadgeHues assignment the Dashboard uses (see docs/DECISIONS.md) - not

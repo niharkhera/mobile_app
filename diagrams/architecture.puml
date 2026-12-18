@@ -1,34 +1,35 @@
 @startuml architecture
 title DeSub - High-Level Architecture
 
-package "UI Layer (Jetpack Compose)" {
+package "UI (Jetpack Compose)" {
   [UploadScreen]
   [ConfirmEditScreen]
   [DashboardScreen]
 }
 
-package "ViewModel Layer" {
+package "ViewModel" {
   [SubscriptionViewModel]
 }
 
-package "Domain / Processing" {
-  [OcrProcessor (ML Kit Text Recognition)]
-  [SubscriptionParser (ML Kit Entity Extraction + keyword match)]
+package "Domain" {
+  [OcrProcessor]
+  [SubscriptionParser]
+  [CsvExporter]
 }
 
-package "Stats Layer (pure Kotlin, no Android dependency)" {
+package "Stats (pure Kotlin)" {
   [SpendCalculator]
   [ProjectionCalculator]
   [CurrencyConverter]
   [MoneyFormat]
 }
 
-package "Data Layer" {
+package "Data" {
   [SubscriptionRepository]
-  database "Room DB\n(subscriptions table)" as RoomDB
+  database "Room DB" as RoomDB
 }
 
-package "Android System Services" {
+package "Android Services" {
   [WorkManager]
   [RenewalCheckWorker]
   [RenewalChecker]
@@ -36,45 +37,41 @@ package "Android System Services" {
   [NotificationManager]
 }
 
+package "Widget" {
+  [DeSubWidget]
+  [DeSubWidgetReceiver]
+}
+
 UploadScreen --> SubscriptionViewModel
 ConfirmEditScreen --> SubscriptionViewModel
 DashboardScreen --> SubscriptionViewModel
 
-SubscriptionViewModel --> [OcrProcessor (ML Kit Text Recognition)]
-SubscriptionViewModel --> [SubscriptionParser (ML Kit Entity Extraction + keyword match)]
+SubscriptionViewModel --> OcrProcessor
+SubscriptionViewModel --> SubscriptionParser
 SubscriptionViewModel --> SubscriptionRepository
 
-DashboardScreen --> SpendCalculator : "money leak chart,\nhero total"
-DashboardScreen --> ProjectionCalculator : "6-month charge\nprojection"
-DashboardScreen --> CurrencyConverter : "convert to home\ncurrency"
-DashboardScreen --> MoneyFormat : "locale-aware\nformatting"
-
-note bottom of DashboardScreen
-  Adaptive layout: MainActivity computes
-  WindowWidthSizeClass via calculateWindowSizeClass()
-  and passes it down. Compact (phone) = single-column
-  list. Medium/Expanded (tablet) = 2-column grid.
-  Also accepts initialPendingDeleteId / scrollToSubscriptions
-  from a notification action tap (see sequence_notification.puml).
-end note
-
-note right of [SubscriptionParser (ML Kit Entity Extraction + keyword match)]
-  Date/money: ML Kit Entity Extraction (on-device model)
-  Service name/billing cycle: keyword list
-  Anything unrecognized -> null, corrected by
-  the user on ConfirmEditScreen (not a crash)
-end note
+DashboardScreen --> SpendCalculator
+DashboardScreen --> ProjectionCalculator
+DashboardScreen --> CurrencyConverter
+DashboardScreen --> MoneyFormat
+DashboardScreen --> CsvExporter : long-press FAB
 
 SubscriptionRepository --> RoomDB
 
 RenewalCheckWorker --> RenewalChecker
-RenewalChecker --> SubscriptionRepository : "getUpcomingRenewals()\ngetAll() (badge colors)"
-RenewalChecker --> NotificationHelper : "1 due -> notifyRenewal()\n2+ due -> notifyGroupedRenewal()"
-NotificationHelper --> CurrencyConverter : "convert to home currency"
-NotificationHelper --> MoneyFormat : "same formatting as Dashboard"
+RenewalChecker --> SubscriptionRepository : self-heal + query due
+RenewalChecker --> NotificationHelper
+NotificationHelper --> CurrencyConverter
+NotificationHelper --> MoneyFormat
 NotificationHelper --> NotificationManager
-WorkManager --> RenewalCheckWorker : "daily, ~10:00 local time\n(WorkScheduler)"
-NotificationManager --> [MainActivity] : "action tap (deep link:\npending delete id /\nscroll to subscriptions)"
+WorkManager --> RenewalCheckWorker : daily
+NotificationManager --> [MainActivity] : tap action
 [MainActivity] --> DashboardScreen
+
+DeSubWidgetReceiver --> DeSubWidget
+DeSubWidget --> SubscriptionRepository : read on update
+DeSubWidget --> [MainActivity] : tap to open
+SubscriptionViewModel --> DeSubWidget : update after save/delete
+RenewalChecker --> DeSubWidget : update after daily check
 
 @enduml

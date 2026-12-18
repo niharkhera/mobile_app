@@ -24,6 +24,14 @@ Course project for **T120M159 – Technologies for Mobile Devices**, Kaunas Univ
 - `mock_*.png` — the labeled set backing the automated accuracy test (`ScreenshotAccuracyTest`), covering Netflix, Spotify (+ family plan), Amazon Prime, Prime Video, YouTube Premium, Disney+, Hulu, Apple TV, Apple Music (USD and EUR), HBO Max (two variants), iCloud+, Audible, and a few unknown-service/edge-case examples (`bloblo`, `streamnest`, `pulsegrid`, `quillnote`, `notion_plus`, `playstation_plus`). `ground_truth.json` gives the expected name/cost/currency/billing cycle/renewal date for each, used to measure real precision/recall rather than just eyeballing it.
 - `receipt_*.png` — 8 real ₹-priced business-subscription receipts (HR Management System, Video Conferencing Pro, Marketing Automation Platform, Design Tool Team License, Data Analytics Suite, Enterprise CRM Suite, Security and Compliance Tool, Cloud Hosting Platform), used to validate the ₹/Rs. OCR fix end-to-end on a real device.
 
+You can test these subscription screenshots on the app yourself: push any of them to your phone and pick them from DeSub's own Add Subscription screen —
+
+```bash
+adb push test_screenshots/mock_netflix.png /sdcard/Pictures/
+```
+
+then in the app: tap **+** → **Pick Screenshot** → select the image from your gallery. Everything runs through the real on-device OCR pipeline, so you'll see exactly what DeSub extracts (and can compare it against `ground_truth.json`).
+
 See `diagrams/` for the use case, class, deployment, sequence, state, and OCR-pipeline diagrams.
 
 ## Tech Stack
@@ -77,6 +85,7 @@ A pre-built APK is also attached to the [latest release](../../releases/latest) 
 ## Documentation
 
 - `docs/TEST_CASES.md` — test coverage
+- `docs/` — real on-device app screenshots: the Dashboard, the empty Add Subscription screen, a ₹ receipt read correctly after the OCR fix, a stale renewal date before/after self-healing, the home-screen widget, and the CSV export flow end to end
 - `diagrams/` — use case, class, deployment, sequence, state, and OCR-pipeline diagrams
 
 ## License

@@ -93,8 +93,15 @@ class SubscriptionParser(
         return Triple(renewalDate, cost, currency)
     }
 
+    // On real devices, ML Kit's Text Recognition step (not just the entity-extraction model
+    // above) misreads the "₹" glyph itself as a plain Latin "R" - confirmed on-device via the
+    // OcrDebug logcat tag, e.g. "₹45,000.00" comes back as "R45,000.00". So a lone "R" at the
+    // start of a line, directly followed by digits, is treated as the same signal as "₹"/"Rs.".
     fun extractRupeeAmount(text: String): Double? =
-        Regex("""₹\s*([\d,]+(?:\.\d+)?)|Rs\.?\s*([\d,]+(?:\.\d+)?)""", RegexOption.IGNORE_CASE)
+        Regex(
+            """₹\s*([\d,]+(?:\.\d+)?)|Rs\.?\s*([\d,]+(?:\.\d+)?)|^R([\d,]+(?:\.\d+)?)""",
+            setOf(RegexOption.IGNORE_CASE, RegexOption.MULTILINE)
+        )
             .find(text)
             ?.groupValues
             ?.drop(1)

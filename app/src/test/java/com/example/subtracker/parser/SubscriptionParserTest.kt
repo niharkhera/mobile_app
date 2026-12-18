@@ -89,4 +89,9 @@ class SubscriptionParserTest {
     fun `extractRupeeAmount returns null when no rupee marker is present`() {
         assertNull(parser.extractRupeeAmount("Price\n\$11.99"))
     }
+
+    @Test
+    fun `extractRupeeAmount catches ML Kit OCR misreading the rupee glyph as a line-start R`() {
+        assertEquals(45000.0, parser.extractRupeeAmount("Price\nR45,000.00"))
+    }
 }

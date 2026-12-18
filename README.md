@@ -19,18 +19,16 @@ Course project for **T120M159 – Technologies for Mobile Devices**, Kaunas Univ
 
 ## Test Screenshots
 
-`test_screenshots/` has the real subscription-confirmation mock screenshots used on a real phone to test the OCR/parsing pipeline — the same kind of image a user picks via "Pick Screenshot":
+Try the OCR pipeline yourself with the real mock receipts in `test_screenshots/`:
 
-- `receipt_*.png` — 8 real ₹-priced business-subscription receipts (HR Management System, Video Conferencing Pro, Marketing Automation Platform, Design Tool Team License, Data Analytics Suite, Enterprise CRM Suite, Security and Compliance Tool, Cloud Hosting Platform), used to validate the ₹/Rs. OCR fix end-to-end.
-- `mock_apple_music_eur.png` — a EUR-priced receipt, used to validate multi-currency handling and self-healing renewal dates.
-
-You can test these subscription screenshots on the app yourself: push any of them to your phone and pick them from DeSub's own Add Subscription screen —
+- `receipt_*.png` — 8 ₹ business receipts (₹/Rs. OCR fix)
+- `mock_apple_music_eur.png` — EUR receipt (multi-currency, self-healing dates)
 
 ```bash
 adb push test_screenshots/receipt_HR_Management_System.png /sdcard/Pictures/
 ```
 
-then in the app: tap **+** → **Pick Screenshot** → select the image from your gallery. Everything runs through the real on-device OCR pipeline, so you'll see exactly what DeSub extracts.
+Then in the app: tap **+** → **Pick Screenshot** → pick the image.
 
 See `diagrams/` for the use case, class, deployment, sequence, state, and OCR-pipeline diagrams.
 
@@ -85,7 +83,7 @@ A pre-built APK is also attached to the [latest release](../../releases/latest) 
 ## Documentation
 
 - `docs/TEST_CASES.md` — test coverage
-- `docs/` — real on-device app screenshots: the Dashboard, the empty Add Subscription screen, a ₹ receipt read correctly after the OCR fix, a stale renewal date before/after self-healing, the home-screen widget, and the CSV export flow end to end
+- `docs/` — real on-device app screenshots (dashboard, OCR fix, self-healing, widget, CSV export)
 - `diagrams/` — use case, class, deployment, sequence, state, and OCR-pipeline diagrams
 
 ## License

@@ -1,6 +1,4 @@
-# DeSub
-
-### Your subscriptions. Your data. Not Big Tech's.
+# DeSub — Your subscriptions. Your data. Not Big Tech's.
 
 Every subscription you own, tracked from a screenshot — the price, the currency, the renewal date — without an account, a cloud service, or a company quietly watching what you pay for. DeSub runs entirely on your phone.
 
@@ -9,13 +7,13 @@ Course project for **T120M159 – Technologies for Mobile Devices**, Kaunas Univ
 ## Key Features
 
 - **Smart scanning** — screenshot it, DeSub reads the price, currency, date, and service name
-- **Multi-currency** — USD, EUR, GBP, INR, including a ₹ OCR fix ML Kit misses on its own
+- **Multi-currency** — USD, EUR, GBP, INR
 - **One dashboard** — total spend, a 6-month projection, per-subscription breakdown
 - **Renewal reminders** — a notification a few days before you're charged again
 - **Self-healing dates** — a missed renewal date rolls forward automatically
 - **Home-screen widget** — spend and upcoming renewals at a glance
 - **CSV export** — one tap to a spreadsheet-ready file
-- **Works everywhere** — phone or tablet, any screen size
+- **Adaptive layout** — phone or tablet, any screen size
 
 ## Two Journeys Through DeSub
 

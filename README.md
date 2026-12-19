@@ -4,16 +4,50 @@ Every subscription you own, tracked from a screenshot — the price, the currenc
 
 Course project for **T120M159 – Technologies for Mobile Devices**, Kaunas University of Technology.
 
-## Key Features
+## Features
 
-- **Smart scanning** — screenshot it, DeSub reads the price, currency, date, and service name
-- **Multi-currency** — USD, EUR, GBP, INR
-- **One dashboard** — total spend, a 6-month projection, per-subscription breakdown
-- **Renewal reminders** — a notification a few days before you're charged again
-- **Self-healing dates** — a missed renewal date rolls forward automatically
-- **Home-screen widget** — spend and upcoming renewals at a glance
-- **CSV export** — one tap to a spreadsheet-ready file
-- **Adaptive layout** — phone or tablet, any screen size
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>📸 Smart Scanning</h3>
+      <sub>Auto-extract subscription details.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <h3>🌍 Multi-Currency</h3>
+      <sub>USD, EUR, GBP, and INR.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td valign="top">
+      <h3>📊 One Dashboard</h3>
+      <sub>Spending insights and 6-month forecasts.</sub>
+    </td>
+    <td valign="top">
+      <h3>🔔 Renewal Reminders</h3>
+      <sub>Get notified before renewals.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td valign="top">
+      <h3>🔄 Self-Healing Dates</h3>
+      <sub>Automatically update missed renewals.</sub>
+    </td>
+    <td valign="top">
+      <h3>📱 Home-Screen Widget</h3>
+      <sub>Spending and renewals at a glance.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td valign="top">
+      <h3>📁 CSV Export</h3>
+      <sub>Export subscriptions in one tap.</sub>
+    </td>
+    <td valign="top">
+      <h3>📐 Adaptive Layout</h3>
+      <sub>Any device, any screen size.</sub>
+    </td>
+  </tr>
+</table>
 
 ## Two Journeys Through DeSub
 

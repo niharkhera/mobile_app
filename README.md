@@ -6,58 +6,29 @@ Course project for **T120M159 – Technologies for Mobile Devices**, Kaunas Univ
 
 ## Features
 
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <h3>📸 Smart Scanning</h3>
-      <sub>Auto-extract subscription details.</sub>
-    </td>
-    <td width="50%" valign="top">
-      <h3>🌍 Multi-Currency</h3>
-      <sub>USD, EUR, GBP, and INR.</sub>
-    </td>
-  </tr>
-  <tr>
-    <td valign="top">
-      <h3>📊 One Dashboard</h3>
-      <sub>Spending insights and 6-month forecasts.</sub>
-    </td>
-    <td valign="top">
-      <h3>🔔 Renewal Reminders</h3>
-      <sub>Get notified before renewals.</sub>
-    </td>
-  </tr>
-  <tr>
-    <td valign="top">
-      <h3>🔄 Self-Healing Dates</h3>
-      <sub>Automatically update missed renewals.</sub>
-    </td>
-    <td valign="top">
-      <h3>📱 Home-Screen Widget</h3>
-      <sub>Spending and renewals at a glance.</sub>
-    </td>
-  </tr>
-  <tr>
-    <td valign="top">
-      <h3>📁 CSV Export</h3>
-      <sub>Export subscriptions in one tap.</sub>
-    </td>
-    <td valign="top">
-      <h3>📐 Adaptive Layout</h3>
-      <sub>Any device, any screen size.</sub>
-    </td>
-  </tr>
-</table>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/features-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/features-light.svg">
+  <img alt="DeSub features" src="assets/features-light.svg">
+</picture>
 
 ## Two Journeys Through DeSub
 
 **Add a subscription:**
 
-![Add a subscription flow](docs/flow_add_subscription.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/workflow-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/workflow-light.svg">
+  <img alt="Add a subscription flow" src="assets/workflow-light.svg">
+</picture>
 
 **Export your data:**
 
-![Export your data flow](docs/flow_export_data.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/export-flow-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/export-flow-light.svg">
+  <img alt="Export your data flow" src="assets/export-flow-light.svg">
+</picture>
 
 ## Test Screenshots
 

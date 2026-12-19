@@ -1,21 +1,31 @@
-# DeSub — Subscription Tracker
+# DeSub
 
-DeSub turns a screenshot of a subscription confirmation (an email, a receipt, an app-store charge notice) into a tracked entry automatically. On-device OCR reads the service name, price, currency, billing cycle, and renewal date, saves it locally, and reminds you a few days before it renews.
+### Your subscriptions. Your data. Not Big Tech's.
 
-No account. No bank connection. No data ever leaves the phone.
+Every subscription you own, tracked from a screenshot — the price, the currency, the renewal date — without an account, a cloud service, or a company quietly watching what you pay for. DeSub runs entirely on your phone.
 
 Course project for **T120M159 – Technologies for Mobile Devices**, Kaunas University of Technology.
 
 ## Key Features
 
-- **Smart receipt scanning** — on-device OCR (ML Kit Text Recognition + Entity Extraction) extracts cost, currency, date, and service name from a screenshot.
-- **Multi-currency** — USD, EUR, GBP, and INR, including a regex fallback for ₹/Rs. amounts that ML Kit's entity model does not natively recognize.
-- **Unified dashboard** — total spending, a 6-month projection, and a per-subscription breakdown.
-- **Renewal reminders** — a daily WorkManager check posts a notification a few days before each subscription renews.
-- **Self-healing renewal dates** — a past-due renewal date rolls forward by whole billing cycles automatically.
-- **Home-screen widget** — monthly spend, a 6-month trend graph, and upcoming renewals, built with Jetpack Glance.
-- **CSV export** — long-press the add button to export all subscriptions via the Android system Save dialog.
-- **Adaptive layout** — single-column list on phones, two-column grid on tablets (`WindowSizeClass`).
+- **Smart scanning** — screenshot it, DeSub reads the price, currency, date, and service name
+- **Multi-currency** — USD, EUR, GBP, INR, including a ₹ OCR fix ML Kit misses on its own
+- **One dashboard** — total spend, a 6-month projection, per-subscription breakdown
+- **Renewal reminders** — a notification a few days before you're charged again
+- **Self-healing dates** — a missed renewal date rolls forward automatically
+- **Home-screen widget** — spend and upcoming renewals at a glance
+- **CSV export** — one tap to a spreadsheet-ready file
+- **Works everywhere** — phone or tablet, any screen size
+
+## Two Journeys Through DeSub
+
+**Add a subscription:**
+
+![Add a subscription flow](docs/flow_add_subscription.png)
+
+**Export your data:**
+
+![Export your data flow](docs/flow_export_data.png)
 
 ## Test Screenshots
 
@@ -32,7 +42,8 @@ Then in the app: tap **+** → **Pick Screenshot** → pick the image.
 
 See `diagrams/` for the use case, class, deployment, sequence, state, and OCR-pipeline diagrams.
 
-## Tech Stack
+<details>
+<summary><strong>Tech Stack</strong></summary>
 
 | Layer | Technology |
 |---|---|
@@ -42,6 +53,8 @@ See `diagrams/` for the use case, class, deployment, sequence, state, and OCR-pi
 | Background work | WorkManager |
 | Widget | Jetpack Glance |
 | Build | Gradle (Kotlin DSL), KSP |
+
+</details>
 
 ## Requirements
 
@@ -71,7 +84,8 @@ A pre-built APK is also attached to the [latest release](../../releases/latest) 
 3. Open the downloaded file and tap **Install**.
 4. Open DeSub, tap **+**, and pick a screenshot of a subscription confirmation to try it out.
 
-## Running Tests
+<details>
+<summary><strong>Running Tests</strong></summary>
 
 ```bash
 ./gradlew testDebugUnitTest                 # unit tests
@@ -79,6 +93,8 @@ A pre-built APK is also attached to the [latest release](../../releases/latest) 
 ```
 
 41 automated tests cover parsing, currency conversion, the Room database, notifications, UI, and widget rendering. See `docs/TEST_CASES.md` for details, including one documented, pre-existing test-isolation flake unrelated to app behavior.
+
+</details>
 
 ## Documentation
 
